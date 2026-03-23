@@ -4,6 +4,9 @@ An agentic AI-powered news chatbot built with LangGraph, Claude, and Serper API.
 Agentic NewsRadar automatically classifies your query, fetches real-time news, and delivers 
 a clean summarized brief — with memory of your conversation.
 
+## Live Demo
+🚀 [Try AgenticNewsRadar](https://agenticnewsradar-ai.streamlit.app)
+
 ## Demo
 ![Agentic NewsRadar Demo](demo.png)
 > Add a screenshot of your app here
