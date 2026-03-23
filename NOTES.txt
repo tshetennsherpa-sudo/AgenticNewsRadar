@@ -1,0 +1,101 @@
+March 21,2026
+
+# Today's Session Recap
+
+## What we accomplished
+
+**Conceptual work:**
+- Designed the full News Genie architecture using LangGraph
+- Understood the difference between a true agentic system vs an intelligent workflow
+- Mapped out the validator loop and feedback cycle
+- Planned the Streamlit UI with 3-column layout
+- Decided on the build order — backend first, UI second
+
+**Technical work:**
+- Fixed the story generator (`app.py`) from the class demo
+- Built `search_news.py` from scratch using Serper API
+- Wired live news fetching into all three LangGraph nodes
+- Got the full app running end to end in Streamlit
+
+---
+
+## Issues and how we resolved them
+
+**1. `dotenv` not installed**
+- Error: `ModuleNotFoundError: No module named dotenv`
+- Fix: `pip install python-dotenv`
+- Lesson: Fresh environments need all packages installed explicitly
+
+**2. `InvalidUpdateError` — nodes returning strings not dicts**
+- Error: `Expected dict, got [news story text]`
+- Root cause: LangGraph nodes MUST return a dict that updates state — `return {"output": text}` not just `return text`
+- Lesson: Every LangGraph node must return a dict matching your State keys
+
+**3. Router case mismatch**
+- Root cause: Claude returns `"Technology"` but code checked for `"technology"` — always failed and defaulted to Sports
+- Fix: Either normalize with `.strip().lower()` or match the exact case Claude returns
+- Lesson: Always verify what the LLM actually returns before writing your conditional checks
+
+**4. `@tool` decorator breaking function calls**
+- Error: `TypeError: 'StructuredTool' object is not callable`
+- Root cause: `@tool` wraps the function into a LangChain object — you can't call it directly with `function("query")` anymore, need `function.run("query")`
+- Fix: Removed `@tool` entirely since we're calling it directly inside LangGraph nodes, not as a LangChain agent tool
+- Lesson: Only use `@tool` when plugging into a LangChain agent tool list — not needed for direct function calls
+
+**5. Class wrapper breaking `@tool`**
+- Root cause: `@tool` doesn't work on class instance methods — `self` parameter conflicts
+- Fix: Removed the class entirely, made it a plain function
+- Lesson: Plain functions are better for simple single-purpose utilities — classes only add value when sharing state across methods
+
+**6. Indentation errors after removing class**
+- Root cause: When you remove a class wrapper, all the code inside needs to dedent one level
+- Fix: Select all code inside function → `Shift + Tab` to dedent one level at once
+- Lesson: In VS Code, `Shift + Tab` dedents a whole block at once — saves a lot of manual fixing
+
+**7. Wrong Serper API endpoint**
+- Root cause: Used `/search` instead of `/news`
+- Fix: `https://google.serper.dev/news`
+- Lesson: Always check the specific endpoint — `/search` returns web results, `/news` returns news articles
+
+**8. `import json` dead code**
+- Root cause: Leftover from autocomplete, never actually used
+- Lesson: Clean up unused imports — they're noise and can confuse readers of your code
+
+**9. Python 3.14 incompatibility with LangChain**
+- Error: `Pydantic V1 functionality isn't compatible with Python 3.14`
+- Root cause: LangChain still depends on Pydantic v1 which doesn't support Python 3.14 yet
+- Fix: Installed Python 3.11, ran with `py -3.11`
+- Lesson: For LangChain / LangGraph / CrewAI always use Python 3.11. Everything else can use any version
+
+**10. Python 3.11 not in PATH**
+- Error: `CommandNotFoundException` when running `C:\Python311\python.exe`
+- Root cause: Python 3.11 wasn't actually installed — just assumed it was
+- Fix: Downloaded and installed from python.org, checked both "Add to PATH" boxes during install
+- Lesson: Always verify Python installation with `py -0` before assuming it exists
+
+**11. Conda not in PATH**
+- Error: `conda is not recognized`
+- Root cause: Conda wasn't added to PowerShell PATH
+- Lesson: Use `py -3.11` launcher instead of conda for switching versions in PowerShell — more reliable on Windows
+
+**12. `.env` key not loading**
+- Error: `Key loaded: NOT FOUND`
+- Root cause: Wrong API key copied from travel planner — keys are account-specific, had changed
+- Fix: Logged into Serper dashboard and copied fresh key
+- Lesson: Always verify API keys directly from the source dashboard — don't assume old keys still work
+
+**13. Serper 403 Unauthorized**
+- Root cause: Same as above — wrong API key
+- Lesson: 403 from an API almost always means authentication issue — check the key first before debugging code
+
+---
+
+## Key principles to carry forward
+
+- **LangGraph nodes always return dicts** — this will never change
+- **Python 3.11 for all AI/ML projects** — LangChain, LangGraph, CrewAI
+- **Plain functions over classes** for simple utilities
+- **Test standalone before wiring** — `search_news.py` tested alone before touching `app.py`
+- **Verify what LLM actually returns** before writing conditionals around it
+- **API keys expire and change** — always verify from dashboard when getting 403
+
