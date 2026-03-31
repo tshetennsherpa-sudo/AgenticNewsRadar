@@ -9,7 +9,8 @@ a clean summarized brief — with memory of your conversation.
 
 ## Demo
 ![Agentic NewsRadar Demo](demo.png)
-> Add a screenshot of your app here
+<img width="2545" height="995" alt="image" src="https://github.com/user-attachments/assets/35ba56c6-2e1f-42ae-9fd7-19023c59269f" />
+
 
 ## Features
 - 🤖 **Agentic routing** — LangGraph classifies queries into Technology, Finance, or Sports
